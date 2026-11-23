@@ -1,31 +1,47 @@
 .card {
   width: 100%;
-  max-width: 460px;
+  max-width: 430px;
   margin: 0 auto;
   overflow: hidden;
-  border: 1px solid var(--brand);
-  background: var(--surface);
+  border: 1px solid #b8d7ff;
+  border-radius: 30px;
+  background: color-mix(in srgb, var(--surface) 96%, #e8f4ff);
+  box-shadow: 0 8px 24px rgba(61, 133, 216, 0.16);
   color: var(--text);
+  margin-top: -20px;
+  margin-bottom: 10px;
 }
 
-.head {
+.hero {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 20px;
-  border-bottom: 1px solid var(--brand);
-  background: var(--surface-soft);
+  gap: 18px;
+  min-height: 150px;
+  padding: 16px 24px;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(103, 169, 250, 0.28);
+  background:
+    radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.95), transparent 22%),
+    linear-gradient(135deg, #e1f3ff 0%, #f9fcff 54%, #d7ecff 100%);
 }
 
-.thumb {
+.cloudArt {
+  position: relative;
   display: grid;
-  flex-shrink: 0;
   place-items: center;
-  width: 120px;
-  height: 120px;
-  border-radius: 20px;
-  background: var(--icon-box);
-  color: var(--brand);
+  flex: 0 0 120px;
+  height: 118px;
+  margin-left: 0;
+  border-radius: 28px;
+  background: radial-gradient(ellipse, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.12) 72%);
+}
+
+.cloudArt img {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  opacity: 0.8;
 }
 
 .headText {
@@ -33,20 +49,22 @@
   flex: 1;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
 .title {
-  margin: 0;
-  color: var(--brand);
+  margin-bottom: -5px;
+  color: #2879d8;
   font-size: 20px;
+  text-align: center;
 }
 
 .sub {
   margin: 0;
-  color: var(--text-muted);
-  font-size: 14px;
+  color: #3e78bd;
+  font-size: 15px;
+  font-weight: 500;
   text-align: center;
 }
 
@@ -54,29 +72,269 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
-  padding: 20px;
+  gap: 12px;
+  padding: 20px 34px 24px;
+}
+
+.gradeSection {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 112px;
+  margin-bottom: 0;
+}
+
+.gradeSection > :global(div) {
+  box-shadow: 0 6px 16px rgba(245, 163, 10, 0.22);
+}
+
+.compact {
+  display: flex;
+  flex-direction: column;
+  max-width: 400px;
+  height: 100%;
+  min-height: 0;
+}
+
+.compact .hero {
+  min-height: 130px;
+  padding-block: 12px;
+}
+
+.compact .cloudArt {
+  flex-basis: 120px;
+  height: 100px;
+}
+
+.compact .cloudArt img {
+  width: 92px;
+  height: 92px;
+}
+
+.compact .body {
+  flex: 1;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 28px 12px;
+}
+
+.compact .gradeSection {
+  min-height: 84px;
+  margin-top: 12px;
+}
+
+.compact .gradeSection > div {
+  width: 100px;
+  height: 100px;
+  border-width: 3px;
+  border-radius: 14px;
+}
+
+.compact .gradeSection > div span:last-child {
+  font-size: 46px;
+}
+
+.compact .stat {
+  min-height: 40px;
+  padding-block: 4px;
+  border-radius: 14px;
+}
+
+.compact .stat b {
+  font-size: 20px;
+}
+
+@media (max-height: 680px) {
+  .compact .hero {
+    min-height: 100px;
+    padding-block: 8px;
+  }
+
+  .compact .cloudArt {
+    flex-basis: 100px;
+    height: 72px;
+  }
+
+  .compact .cloudArt img {
+    width: 68px;
+    height: 68px;
+  }
+
+  .compact .title {
+    font-size: 20px;
+  }
+
+  .compact .sub {
+    font-size: 14px;
+  }
+
+  .compact .body {
+    gap: 4px;
+    padding: 6px 16px 8px;
+  }
+
+  .compact .gradeSection {
+    min-height: 64px;
+  }
+
+  .compact .gradeSection > div {
+    width: 82px;
+    height: 60px;
+    border-width: 2px;
+    border-radius: 12px;
+  }
+
+  .compact .gradeSection > div span:first-child {
+    font-size: 10px;
+  }
+
+  .compact .gradeSection > div span:last-child {
+    font-size: 36px;
+  }
+
+  .compact .stats {
+    gap: 4px;
+  }
+
+  .compact .stat {
+    grid-template-columns: 34px 1fr auto;
+    min-height: 32px;
+    padding-block: 2px;
+    font-size: 14px;
+  }
+
+  .compact .statIcon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .compact .stat b {
+    font-size: 17px;
+  }
 }
 
 .stats {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
 }
 
 .stat {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
   align-items: center;
-  padding: 8px;
-  border: 1px solid #bfe5cc;
-  border-radius: 4px;
-  background: #f4fbf6;
-  color: #7a8794;
-  font-size: 14px;
+  gap: 8px;
+  min-height: 50px;
+  padding: 6px 16px;
+  border: 1px solid #c5dcff;
+  border-radius: 16px;
+  background: linear-gradient(105deg, #eff7ff, #f9fcff);
+  color: #3269ae;
+  font-size: 16px;
 }
 
 .stat b {
-  font-weight: 500;
+  color: #285fa7;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.statIcon {
+  width: 28px;
+  height: 28px;
+  justify-self: center;
+  object-fit: contain;
+}
+
+.timeIcon {
+  filter: invert(55%) sepia(92%) saturate(1411%) hue-rotate(188deg) brightness(101%) contrast(95%);
+}
+
+.wpmIcon {
+  filter: invert(46%) sepia(30%) saturate(1280%) hue-rotate(222deg) brightness(93%) contrast(91%);
+}
+
+.stat .wpmValue {
+  color: #8064e8;
+}
+
+.stat:last-child {
+  margin-bottom: 12px;
+}
+.accuracyIcon {
+  filter: invert(48%) sepia(72%) saturate(516%) hue-rotate(101deg) brightness(94%) contrast(89%);
+}
+
+.missIcon {
+  filter: invert(52%) sepia(55%) saturate(670%) hue-rotate(319deg) brightness(101%) contrast(90%);
+}
+
+@media (max-width: 520px) {
+  .hero {
+    gap: 8px;
+    min-height: 148px;
+    padding: 16px 14px;
+  }
+
+  .cloudArt {
+    flex-basis: 110px;
+    height: 104px;
+  }
+
+  .cloudArt img {
+    width: 90px;
+    height: 90px;
+  }
+
+  .title {
+    font-size: 21px;
+  }
+
+  .sub {
+    font-size: 14px;
+  }
+
+  .body {
+    padding: 12px 16px 16px;
+  }
+
+  .stat {
+    grid-template-columns: 36px 1fr auto;
+    min-height: 46px;
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+
+  .stat b {
+    font-size: 19px;
+  }
+
+  .compact .body {
+    padding-inline: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .hero {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .cloudArt {
+    flex-basis: auto;
+    width: 100%;
+    height: 78px;
+  }
+
+  .cloudArt img {
+    width: 74px;
+    height: 74px;
+  }
+
+  .headText {
+    gap: 4px;
+  }
 }

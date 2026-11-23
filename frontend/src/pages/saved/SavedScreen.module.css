@@ -39,6 +39,22 @@
   background: #f6efe0;
 }
 
+.card[data-grade='S'] .top {
+  background: linear-gradient(135deg, #FFF0C2, #FFE2A0);
+}
+
+.card[data-grade='A'] .top {
+  background: linear-gradient(135deg, #DCEBFF, #C5DDFF);
+}
+
+.card[data-grade='B'] .top {
+  background: linear-gradient(135deg, #DDF5E9, #C5EBDD);
+}
+
+.card[data-grade='C'] .top {
+  background: linear-gradient(135deg, #EAE8F8, #DCD9F0);
+}
+
 .title {
   margin: 0 0 10px;
   font-size: 18px;
@@ -74,16 +90,19 @@
 }
 
 .wpm {
-  color: #1aabee;
+  color: #299be8;
 }
 
-.acc,
+.acc {
+  color: #269f83;
+}
+
 .miss {
-  color: #1f9d55;
+  color: #64748b;
 }
 
 .time {
-  color: #6b5bd6;
+  color: #8064e8;
 }
 
 .foot {
@@ -148,14 +167,15 @@
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  padding: 16px 44px;
+  padding: 12px 30px;
   border: none;
   border-radius: 12px;
   background: #19abee;
   color: #fff;
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
+  margin-top: -15px;
 }
 
 .saveBig:hover {

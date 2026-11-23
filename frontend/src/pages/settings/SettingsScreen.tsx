@@ -1,5 +1,13 @@
 import { useState } from 'react'
-import { Cloud, CircleHelp, Settings, Volume2, type LucideIcon } from 'lucide-react'
+import {
+  Cloud,
+  CircleHelp,
+  Lightbulb,
+  Palette,
+  Settings,
+  Volume2,
+  type LucideIcon,
+} from 'lucide-react'
 import type { Theme } from '../../types'
 import styles from './SettingsScreen.module.css'
 
@@ -32,6 +40,7 @@ const TITLES: Record<Section, { title: string; sub: string }> = {
 
 export function SettingsScreen({ theme, onThemeChange, soundOn, onSoundChange }: Props) {
   const [section, setSection] = useState<Section>('display')
+  const ActiveIcon = SECTIONS.find((item) => item.key === section)?.Icon ?? Settings
 
   return (
     <div className={styles.wrap}>
@@ -50,14 +59,25 @@ export function SettingsScreen({ theme, onThemeChange, soundOn, onSoundChange }:
 
       <section className={styles.main}>
         <header className={styles.head}>
-          <h1 className={styles.title}>{TITLES[section].title}</h1>
-          <p className={styles.sub}>{TITLES[section].sub}</p>
+          <span className={styles.headIcon}>
+            <ActiveIcon size={42} strokeWidth={2.2} />
+          </span>
+          <div>
+            <h1 className={styles.title}>{TITLES[section].title}</h1>
+            <p className={styles.sub}>{TITLES[section].sub}</p>
+          </div>
         </header>
 
         <div className={styles.body}>
           {section === 'display' && (
             <>
-              <h2 className={styles.h2}>テーマ</h2>
+              <div className={styles.sectionHeading}>
+                <Palette size={26} fill="currentColor" />
+                <div>
+                  <h2 className={styles.h2}>テーマ</h2>
+                  <p>アプリのカラーテーマを選択できます</p>
+                </div>
+              </div>
               <div className={styles.themes}>
                 {THEMES.map((t) => (
                   <button
@@ -69,10 +89,30 @@ export function SettingsScreen({ theme, onThemeChange, soundOn, onSoundChange }:
                     <span className={`${styles.preview} ${styles[t.key]}`}>
                       <Cloud size={64} strokeWidth={1.6} />
                     </span>
-                    <span>{t.label}</span>
+                    {theme === t.key && <span className={styles.current}>現在のテーマ</span>}
+                    <span className={styles.themeLabel}>
+                      <span className={styles.radio} aria-hidden="true" />
+                      {t.label}
+                    </span>
                   </button>
                 ))}
               </div>
+              <aside className={styles.hint}>
+                <Lightbulb className={styles.hintIcon} size={38} />
+                <span className={styles.hintDivider} aria-hidden="true" />
+                <div className={styles.hintText}>
+                  <h3>ヒント</h3>
+                  <p>テーマを変更すると、アプリ全体のデザインが切り替わります。</p>
+                </div>
+                <span className={styles.hintCloud} aria-hidden="true">
+                  <Cloud size={88} strokeWidth={1.6} />
+                  <span className={styles.cloudFace}>
+                    <i />
+                    <i />
+                    <b />
+                  </span>
+                </span>
+              </aside>
             </>
           )}
 

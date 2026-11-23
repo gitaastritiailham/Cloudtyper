@@ -23,6 +23,7 @@ export type Grade = 'S' | 'A' | 'B' | 'C'
 export type Step = {
   title: string // penjelasan, contoh: "AWS CLI でサーバーの情報を確認する"
   command: string // yang harus diketik
+  detail: string // 「このコマンドは何をする？」の説明（空なら表示しない）
 }
 
 export type Challenge = {
@@ -54,6 +55,7 @@ export type User = {
   id: string // Supabase の user id
   name: string
   bio: string
+  avatarUrl?: string
 }
 
 // ログイン画面まわり

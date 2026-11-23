@@ -1,23 +1,27 @@
 import type { ReactNode } from 'react'
-import { UserRound } from 'lucide-react'
 import type { Result } from '../../types'
 import { formatTime } from '../../utils'
+import cloudLogo from '../../assets/cloud-logo.png'
+import gaugeIcon from '../../assets/gauge.svg'
+import targetIcon from '../../assets/target.svg'
+import missIcon from '../../assets/circle-x.svg'
+import timerIcon from '../../assets/timer.svg'
 import { GradeBox, LevelBadge } from '../Badges/Badges'
 import styles from './ResultCard.module.css'
 
 type Props = {
   result: Result
   children?: ReactNode // ボタンなどを下に追加したいとき
+  compact?: boolean
 }
 
 // 「チャレンジ完了！」のカード。結果画面と成績詳細で共通
-export function ResultCard({ result, children }: Props) {
+export function ResultCard({ result, children, compact = false }: Props) {
   return (
-    <div className={styles.card}>
-      <div className={styles.head}>
-        {/* キャラクター画像ができたら <img> に差し替える */}
-        <div className={styles.thumb}>
-          <UserRound size={56} strokeWidth={1.4} />
+    <div className={`${styles.card} ${compact ? styles.compact : ''}`}>
+      <div className={styles.hero}>
+        <div className={styles.cloudArt} aria-hidden="true">
+          <img src={cloudLogo} alt="" />
         </div>
         <div className={styles.headText}>
           <LevelBadge level={result.level} />
@@ -27,22 +31,28 @@ export function ResultCard({ result, children }: Props) {
       </div>
 
       <div className={styles.body}>
-        <GradeBox grade={result.grade} />
+        <div className={styles.gradeSection}>
+          <GradeBox grade={result.grade} />
+        </div>
 
         <div className={styles.stats}>
           <div className={styles.stat}>
+            <img className={`${styles.statIcon} ${styles.wpmIcon}`} src={gaugeIcon} alt="" aria-hidden="true" />
             <span>WPM</span>
             <b>{result.wpm}</b>
           </div>
           <div className={styles.stat}>
+            <img className={`${styles.statIcon} ${styles.accuracyIcon}`} src={targetIcon} alt="" aria-hidden="true" />
             <span>正確率</span>
             <b>{result.accuracy}%</b>
           </div>
           <div className={styles.stat}>
+            <img className={`${styles.statIcon} ${styles.missIcon}`} src={missIcon} alt="" aria-hidden="true" />
             <span>ミス</span>
             <b>{result.miss}</b>
           </div>
           <div className={styles.stat}>
+            <img className={`${styles.statIcon} ${styles.timeIcon}`} src={timerIcon} alt="" aria-hidden="true" />
             <span>タイマー</span>
             <b>{formatTime(result.time)}</b>
           </div>

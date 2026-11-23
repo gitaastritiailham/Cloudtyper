@@ -1,4 +1,4 @@
-import { House, ChartColumn, Settings, CircleUserRound } from 'lucide-react'
+import { House, ChartColumn, Settings, UserRound } from 'lucide-react'
 import cloudLogo from '../../assets/cloud-logo.png'
 import type { NavPage } from '../../types'
 import styles from './Navbar.module.css'
@@ -6,6 +6,7 @@ import styles from './Navbar.module.css'
 type Props = {
   active: NavPage
   onNavigate: (page: NavPage) => void
+  avatarUrl?: string
 }
 
 const ITEMS = [
@@ -14,7 +15,7 @@ const ITEMS = [
   { page: 'settings', label: '設定', Icon: Settings },
 ] as const
 
-export function Navbar({ active, onNavigate }: Props) {
+export function Navbar({ active, onNavigate, avatarUrl }: Props) {
   return (
     <header className={styles.navbar}>
       <div className={styles.brand}>
@@ -40,7 +41,11 @@ export function Navbar({ active, onNavigate }: Props) {
           className={`${styles.avatar} ${active === 'account' ? styles.avatarActive : ''}`}
           onClick={() => onNavigate('account')}
           aria-label="アカウント">
-          <CircleUserRound size={34} strokeWidth={1.6} />
+          {avatarUrl ? (
+            <img className={styles.avatarImage} src={avatarUrl} alt="" />
+          ) : (
+            <UserRound size={34} strokeWidth={1.6} />
+          )}
         </button>
       </nav>
     </header>

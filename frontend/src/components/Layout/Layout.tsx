@@ -7,17 +7,26 @@ import styles from './Layout.module.css'
 type Props = {
   active: NavPage
   onNavigate: (page: NavPage) => void
+  avatarUrl?: string
   showCharacter?: boolean // false = karakter disembunyikan
+  fitMain?: boolean
   children: ReactNode // isi halaman
 }
 
-export function Layout({ active, onNavigate, showCharacter = true, children }: Props) {
+export function Layout({
+  active,
+  onNavigate,
+  avatarUrl,
+  showCharacter = true,
+  fitMain = false,
+  children,
+}: Props) {
   return (
     <div className={styles.page}>
-      <div className={styles.window}>
-        <Navbar active={active} onNavigate={onNavigate} />
+      <div className={`${styles.window} ${fitMain ? styles.windowFit : ''}`}>
+        <Navbar active={active} onNavigate={onNavigate} avatarUrl={avatarUrl} />
         <main className={`${styles.body} ${showCharacter ? styles.withCharacter : ''}`}>
-          <div className={styles.main}>{children}</div>
+          <div className={`${styles.main} ${fitMain ? styles.mainFit : ''}`}>{children}</div>
           {showCharacter && <CharacterPanel />}
         </main>
       </div>

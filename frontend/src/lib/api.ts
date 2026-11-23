@@ -9,7 +9,7 @@ type ChallengeRow = {
   difficulty: Level
   title: string
   description: string
-  challenge_steps: { sort_order: number; command: string; explanation: string }[]
+  challenge_steps: { sort_order: number; command: string; explanation: string; detail: string | null }[]
 }
 
 type ResultRow = {
@@ -29,7 +29,7 @@ type ResultRow = {
 export async function fetchChallenges(level: Level): Promise<Challenge[]> {
   const { data, error } = await supabase
     .from('challenges')
-    .select('id, difficulty, title, description, challenge_steps(sort_order, command, explanation)')
+    .select('id, difficulty, title, description, challenge_steps(sort_order, command, explanation, detail)')
     .eq('difficulty', level)
     .order('sort_order')
   if (error) throw new Error(error.message)
@@ -41,7 +41,7 @@ export async function fetchChallenges(level: Level): Promise<Challenge[]> {
     description: row.description,
     steps: [...row.challenge_steps]
       .sort((a, b) => a.sort_order - b.sort_order)
-      .map((s) => ({ title: s.explanation || s.command, command: s.command })),
+      .map((s) => ({ title: s.explanation || s.command, command: s.command, detail: s.detail ?? '' })),
   }))
 }
 

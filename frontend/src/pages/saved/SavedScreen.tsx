@@ -66,6 +66,7 @@ export function SavedScreen({ results, onDelete }: Props) {
             <div
               key={r.id}
               data-card
+              data-grade={r.grade}
               className={styles.card}
               onClick={() => setSelectedId(r.id)}
               role="button"

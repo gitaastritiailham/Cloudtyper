@@ -42,7 +42,7 @@ const NAV_OF: Record<Screen, NavPage> = {
 }
 
 // 右にキャラクターを出す画面
-const WITH_CHARACTER: Screen[] = ['home', 'auth', 'difficulty', 'challenges', 'typing', 'results']
+const WITH_CHARACTER: Screen[] = ['home', 'auth', 'difficulty', 'challenges', 'typing']
 
 function loadTheme(): Theme {
   try {
@@ -78,7 +78,13 @@ function App() {
       if (!session) return setUser(null)
       const meta = session.user.user_metadata
       const name = meta?.name || meta?.full_name || session.user.email?.split('@')[0] || 'player'
-      setUser({ id: session.user.id, name, bio: '' })
+      const avatarUrl =
+        typeof meta?.avatar_url === 'string'
+          ? meta.avatar_url
+          : typeof meta?.picture === 'string'
+            ? meta.picture
+            : undefined
+      setUser({ id: session.user.id, name, bio: '', avatarUrl })
     }
     supabase.auth.getSession().then(({ data }) => apply(data.session))
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
@@ -198,6 +204,12 @@ function App() {
     setScreen('home')
   }
 
+  async function handleAvatarChange(avatarUrl: string) {
+    const { error } = await supabase.auth.updateUser({ data: { avatar_url: avatarUrl } })
+    if (error) throw new Error(error.message)
+    setUser((current) => (current ? { ...current, avatarUrl } : current))
+  }
+
   // ---------- 課題 ----------
   // レベルを選んだら、そのレベルの課題を Supabase から取得して一覧へ
   async function pickLevel(lv: Level) {
@@ -265,7 +277,9 @@ function App() {
     <Layout
       active={NAV_OF[screen]}
       onNavigate={navigate}
+      avatarUrl={user?.avatarUrl}
       showCharacter={WITH_CHARACTER.includes(screen)}
+      fitMain={screen === 'results'}
     >
       {screen === 'home' && (
         <HomeScreen onStart={() => setScreen('difficulty')} onLogin={() => setScreen('auth')} />
@@ -321,7 +335,12 @@ function App() {
       )}
 
       {screen === 'profile' && user && (
-        <ProfileScreen user={user} results={saved} onLogout={logout} />
+        <ProfileScreen
+          user={user}
+          results={saved}
+          onLogout={logout}
+          onAvatarChange={handleAvatarChange}
+        />
       )}
 
       {screen === 'settings' && (

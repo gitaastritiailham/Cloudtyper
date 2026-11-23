@@ -2,12 +2,13 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 28px;
+  justify-content: center;
+  padding: 8px 22px;
   border: none;
-  border-radius: 6px;
-  background: var(--icon-box);
-  color: var(--brand);
-  font-size: 13px;
+  border-radius: 14px;
+  background: #e2f0ff;
+  color: #3484e6;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -17,16 +18,29 @@
   cursor: default;
 }
 
+.save + .next {
+  margin-top: 8px;
+}
+
+.next + .row {
+  margin-top: 8px;
+}
+
 .next {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   width: 100%;
-  padding: 14px 0;
-  border: none;
-  border-radius: 14px;
-  background: #2fb8f5;
+  padding: 12px;
+  border: 1px solid #3195f8;
+  border-radius: 20px;
+  background: linear-gradient(110deg, #67cfff, #3e9cf5);
   color: #fff;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
   cursor: pointer;
+  box-shadow: 0 4px 10px rgba(50, 145, 245, 0.24);
 }
 
 .next:hover {
@@ -41,16 +55,54 @@
 }
 
 .sub {
-  padding: 12px 0;
-  border: 1px solid var(--brand);
-  border-radius: 14px;
-  background: var(--surface);
-  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 8px;
+  border: 1.5px solid #5b9cff;
+  border-radius: 18px;
+  background: transparent;
+  color: #347bd5;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
 }
 
 .sub:hover {
-  background: var(--surface-soft);
+  background: #edf6ff;
+}
+
+@media (max-height: 680px) {
+  .save {
+    padding-block: 6px;
+  }
+
+  .save + .next {
+    margin-top: 6px;
+  }
+
+  .next + .row {
+    margin-top: 6px;
+  }
+
+  .next {
+    padding: 4px;
+    font-size: 16px;
+  }
+
+  .sub {
+    padding-block: 8px;
+  }
+}
+
+@media (max-width: 420px) {
+  .row {
+    gap: 8px;
+  }
+
+  .sub {
+    gap: 6px;
+    font-size: 13px;
+  }
 }
