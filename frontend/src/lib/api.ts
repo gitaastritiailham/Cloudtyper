@@ -7,6 +7,7 @@ import { calcGrade, formatDate } from '../utils'
 type ChallengeRow = {
   id: number
   difficulty: Level
+  slug: string
   title: string
   description: string
   challenge_steps: { sort_order: number; command: string; explanation: string; detail: string | null }[]
@@ -29,13 +30,14 @@ type ResultRow = {
 export async function fetchChallenges(level: Level): Promise<Challenge[]> {
   const { data, error } = await supabase
     .from('challenges')
-    .select('id, difficulty, title, description, challenge_steps(sort_order, command, explanation, detail)')
+    .select('id, difficulty, slug, title, description, challenge_steps(sort_order, command, explanation, detail)')
     .eq('difficulty', level)
     .order('sort_order')
   if (error) throw new Error(error.message)
 
   return (data as unknown as ChallengeRow[]).map((row) => ({
     id: String(row.id),
+    slug: row.slug,
     level: row.difficulty,
     title: row.title,
     description: row.description,
@@ -91,4 +93,16 @@ export async function insertResult(r: Result): Promise<void> {
 export async function deleteResult(id: string): Promise<void> {
   const { error } = await supabase.from('results').delete().eq('id', id)
   if (error) throw new Error(error.message)
+}
+
+// ---------- キャラクターのセリフ ----------
+// { hello: ['こんにちは〜！', ...], idle: [...], ... } の形で返す（active のものだけ）
+export async function fetchCharacterMessages(): Promise<Record<string, string[]>> {
+  const { data, error } = await supabase.from('character_messages').select('event, message')
+  if (error) throw new Error(error.message)
+  const grouped: Record<string, string[]> = {}
+  for (const row of data as { event: string; message: string }[]) {
+    ;(grouped[row.event] ??= []).push(row.message)
+  }
+  return grouped
 }

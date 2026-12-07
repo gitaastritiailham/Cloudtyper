@@ -3,10 +3,9 @@ import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 import { deleteResult, fetchChallenges, fetchResults, insertResult } from './lib/api'
 import { Layout } from './components/Layout/Layout'
+import { emitCharacter } from './lib/characterBus'
 import {
   AuthScreen,
-  ChallengesScreen,
-  DifficultyScreen,
   HomeScreen,
   ProfileScreen,
   ResultsScreen,
@@ -28,12 +27,11 @@ import type {
   User,
 } from './types'
 
+
 // Navbar のどのメニューを光らせるか（画面 -> メニュー）
 const NAV_OF: Record<Screen, NavPage> = {
   home: 'home',
   auth: 'home',
-  difficulty: 'home',
-  challenges: 'home',
   typing: 'home',
   results: 'home',
   saved: 'results',
@@ -42,7 +40,7 @@ const NAV_OF: Record<Screen, NavPage> = {
 }
 
 // 右にキャラクターを出す画面
-const WITH_CHARACTER: Screen[] = ['home', 'auth', 'difficulty', 'challenges', 'typing']
+const WITH_CHARACTER: Screen[] = ['home', 'auth', 'typing', 'results']
 
 function loadTheme(): Theme {
   try {
@@ -60,7 +58,9 @@ function App() {
   const [screen, setScreen] = useState<Screen>(() =>
     window.location.hash.includes('type=recovery') ? 'auth' : 'home',
   )
-  const [level, setLevel] = useState<Level>('beginner')
+  const [terminalStarted, setTerminalStarted] = useState(false)
+  const [terminalLevel, setTerminalLevel] = useState<Level | null>(null)
+  const [commandHistory, setCommandHistory] = useState<string[]>([])
   const [challenge, setChallenge] = useState<Challenge | null>(null)
   const [attempt, setAttempt] = useState(0) // 「もう一度」で TypingScreen を作り直すための番号
   const [result, setResult] = useState<Result | null>(null) // 直前の結果
@@ -71,6 +71,24 @@ function App() {
   const [user, setUser] = useState<User | null>(null) // null = 未ログイン
   const [theme, setTheme] = useState<Theme>(loadTheme)
   const [soundOn, setSoundOn] = useState(true)
+
+  function continueInTerminal() {
+    setScreen('home')
+    setTerminalStarted(true)
+    setTerminalLevel(null)
+    setChallenges([])
+    setLoadError('')
+  }
+
+  function returnHome() {
+    setScreen('home')
+    setTerminalStarted(false)
+    setTerminalLevel(null)
+    setCommandHistory([])
+    setChallenges([])
+    setLoadError('')
+    setLoading(false)
+  }
 
   // Supabase のログイン状態を反映（リロードしても維持される）
   useEffect(() => {
@@ -121,7 +139,7 @@ function App() {
 
   // ---------- ナビゲーション ----------
   function navigate(page: NavPage) {
-    if (page === 'home') setScreen('home')
+    if (page === 'home') returnHome()
     else if (page === 'results') setScreen('saved')
     else if (page === 'settings') setScreen('settings')
     else setScreen(user ? 'profile' : 'auth')
@@ -162,7 +180,7 @@ function App() {
         return { notice: '確認メールを送信しました。メール内のリンクを開いてからログインしてください。' }
       }
     }
-    setScreen('difficulty')
+    continueInTerminal()
     return {}
   }
 
@@ -187,7 +205,7 @@ function App() {
     const { error } = await supabase.auth.updateUser({ password })
     if (error) return { error: authMessage(error.message) }
     setRecovery(false)
-    setScreen('difficulty')
+    continueInTerminal()
     return {}
   }
 
@@ -201,7 +219,7 @@ function App() {
 
   async function logout() {
     await supabase.auth.signOut() // user は onAuthStateChange が null にしてくれる
-    setScreen('home')
+    returnHome()
   }
 
   async function handleAvatarChange(avatarUrl: string) {
@@ -213,11 +231,9 @@ function App() {
   // ---------- 課題 ----------
   // レベルを選んだら、そのレベルの課題を Supabase から取得して一覧へ
   async function pickLevel(lv: Level) {
-    setLevel(lv)
     setChallenges([])
     setLoadError('')
     setLoading(true)
-    setScreen('challenges')
     try {
       setChallenges(await fetchChallenges(lv))
     } catch (e) {
@@ -235,16 +251,18 @@ function App() {
 
   function finishTyping(stats: Stats) {
     if (!challenge) return
+    const grade = calcGrade(stats)
     setResult({
       ...stats,
       id: crypto.randomUUID(),
       challengeId: challenge.id,
       challengeTitle: challenge.title,
       level: challenge.level,
-      grade: calcGrade(stats),
+      grade,
       date: formatDate(new Date()),
     })
     setScreen('results')
+    emitCharacter(`grade${grade}` as 'gradeS' | 'gradeA' | 'gradeB' | 'gradeC')
   }
 
   // 一覧の中での「次の課題」
@@ -282,7 +300,24 @@ function App() {
       fitMain={screen === 'results'}
     >
       {screen === 'home' && (
-        <HomeScreen onStart={() => setScreen('difficulty')} onLogin={() => setScreen('auth')} />
+        <HomeScreen
+          showLevels={terminalStarted}
+          selectedLevel={terminalLevel}
+          challenges={challenges}
+          loadingChallenges={loading}
+          challengesError={loadError}
+          commandHistory={commandHistory}
+          onStart={() => setTerminalStarted(true)}
+          onRecordCommand={(command) =>
+            setCommandHistory((history) => [...history.slice(-99), command])
+          }
+          onSelectLevel={(selectedLevel) => {
+            setTerminalLevel(selectedLevel)
+            void pickLevel(selectedLevel)
+          }}
+          onSelectChallenge={startChallenge}
+          onLogin={() => setScreen('auth')}
+        />
       )}
 
       {screen === 'auth' && (
@@ -296,25 +331,12 @@ function App() {
         />
       )}
 
-      {screen === 'difficulty' && <DifficultyScreen onSelect={pickLevel} />}
-
-      {screen === 'challenges' && (
-        <ChallengesScreen
-          level={level}
-          challenges={challenges}
-          loading={loading}
-          error={loadError}
-          onSelect={startChallenge}
-          onBack={() => setScreen('difficulty')}
-        />
-      )}
-
       {screen === 'typing' && challenge && (
         <TypingScreen
           key={attempt}
           challenge={challenge}
           onFinish={finishTyping}
-          onExit={() => setScreen('challenges')}
+          onExit={returnHome}
         />
       )}
 
@@ -324,9 +346,9 @@ function App() {
           saved={saved.some((r) => r.id === result.id)}
           hasNext={nextChallenge !== undefined}
           onSave={saveResult}
-          onNext={() => (nextChallenge ? startChallenge(nextChallenge) : setScreen('challenges'))}
+          onNext={() => (nextChallenge ? startChallenge(nextChallenge) : returnHome())}
           onRetry={() => challenge && startChallenge(challenge)}
-          onHome={() => setScreen('home')}
+          onHome={returnHome}
         />
       )}
 

@@ -25,7 +25,9 @@ export function Layout({
     <div className={styles.page}>
       <div className={`${styles.window} ${fitMain ? styles.windowFit : ''}`}>
         <Navbar active={active} onNavigate={onNavigate} avatarUrl={avatarUrl} />
-        <main className={`${styles.body} ${showCharacter ? styles.withCharacter : ''}`}>
+        <main
+          className={`${styles.body} ${showCharacter ? styles.withCharacter : ''} ${fitMain ? styles.bodyFit : ''}`}
+        >
           <div className={`${styles.main} ${fitMain ? styles.mainFit : ''}`}>{children}</div>
           {showCharacter && <CharacterPanel />}
         </main>

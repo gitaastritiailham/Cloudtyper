@@ -42,6 +42,17 @@
   grid-template-columns: minmax(0, 1fr) 300px;
 }
 
+.bodyFit {
+  gap: 16px;
+}
+
+@media (min-width: 901px) {
+  .withCharacter.bodyFit {
+    grid-template-columns: minmax(0, 400px) 300px;
+    justify-content: center;
+  }
+}
+
 /* 中身が長い画面（成績・設定など）はここだけスクロール */
 .main {
   min-width: 0;

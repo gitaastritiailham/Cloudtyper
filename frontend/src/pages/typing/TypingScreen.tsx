@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ChangeEvent, type ClipboardEvent } from 'react'
-import { BookOpen, Check, ChevronRight, Keyboard, Lightbulb, Lock, X } from 'lucide-react'
+import { BookOpen, Check, ChevronRight, Keyboard, Lock, X } from 'lucide-react'
 import type { Challenge, Stats } from '../../types'
 import { LEVEL_LABEL } from '../../data'
 import { formatTime } from '../../utils'
+import { emitCharacter } from '../../lib/characterBus'
 import styles from './TypingScreen.module.css'
 
 type Props = {
@@ -28,6 +29,7 @@ export function TypingScreen({ challenge, onFinish, onExit }: Props) {
   const steps = challenge.steps
   const step = steps[stepIndex]
   const target = step.command
+  const stepTitleEmphasis = target === 'terraform destroy' ? styles.emphasized : ''
 
   // 打っている間だけ時間を進める
   useEffect(() => {
@@ -43,13 +45,23 @@ export function TypingScreen({ challenge, onFinish, onExit }: Props) {
   useEffect(() => {
     if (phase === 'type') return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Enter') return
+      if (e.defaultPrevented || e.key !== 'Enter') return
       e.preventDefault()
       setPhase(phase === 'intro' ? 'learn' : 'type')
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [phase])
+
+  // キャラクターに「いま読む／打つ」を伝える
+  useEffect(() => {
+    if (phase === 'type') return emitCharacter('type')
+    if (phase !== 'learn') return
+    if (stepIndex === 0) return emitCharacter('learn')
+    // 2 問目以降：「できたね」の言葉が先に出るよう、少し待ってから「次いこう」を言わせる
+    const id = window.setTimeout(() => emitCharacter('next'), 1800)
+    return () => window.clearTimeout(id)
+  }, [phase, stepIndex])
 
   // 打つ画面になったら入力欄にフォーカス
   useEffect(() => {
@@ -87,6 +99,8 @@ export function TypingScreen({ challenge, onFinish, onExit }: Props) {
     setInput(next)
     setCorrectKeys(totalCorrect)
     setMiss(totalMiss)
+    if (ok > 0) emitCharacter('correct')
+    if (bad > 0) emitCharacter('miss')
 
     if (next !== target) return
 
@@ -98,7 +112,9 @@ export function TypingScreen({ challenge, onFinish, onExit }: Props) {
       setStepIndex(stepIndex + 1)
       setInput('')
       setPhase('learn')
+      emitCharacter('step')
     } else {
+      emitCharacter('finish')
       const seconds = Math.max(1, accMs.current / 1000)
       const allChars = doneChars + target.length
       onFinish({
@@ -134,39 +150,50 @@ export function TypingScreen({ challenge, onFinish, onExit }: Props) {
     return (
       <div className={styles.terminal}>
         {titleBar}
-        <div className={styles.body}>
-          <span className={styles.levelTag}>★ {LEVEL_LABEL[challenge.level]}</span>
-          <h2 className={styles.introTitle}>{challenge.title}</h2>
-          <p className={styles.introDesc}>{challenge.description}</p>
+        <div className={`${styles.body} ${styles.intro}`}>
+          <div className={styles.introMain}>
+            <span className={styles.levelTag}>★ {LEVEL_LABEL[challenge.level]}</span>
+            <h2 className={styles.introTitle}>{challenge.title}</h2>
+            <p className={styles.introDesc}>{challenge.description}</p>
 
-          <p className={styles.sectionLabel}>このチャレンジでやること（全{steps.length}問）</p>
-          <ol className={styles.stepList}>
-            {steps.map((s, i) => (
-              <li key={i}>
-                <span className={styles.stepNo}>{i + 1}</span>
-                {s.title}
+            <p className={styles.sectionLabel}>進め方</p>
+            <ol className={styles.howto}>
+              <li>
+                <span className={styles.howIcon}>
+                  <BookOpen size={20} />
+                </span>
+                <div>
+                  <span className={styles.howtoTitle}>① 読む</span>
+                  <span>コマンドが何をするか確認する</span>
+                </div>
               </li>
-            ))}
-          </ol>
+              <li>
+                <span className={styles.howIcon}>
+                  <Keyboard size={20} />
+                </span>
+                <div>
+                  <span className={styles.howtoTitle}>② 打つ</span>
+                  <span>覚えたコマンドを入力する</span>
+                </div>
+              </li>
+            </ol>
 
-          <p className={styles.sectionLabel}>進め方</p>
-          <div className={styles.howto}>
-            <div>
-              <BookOpen size={20} />
-              <b>① 読む</b>
-              <span>コマンドが何をするか確認</span>
-            </div>
-            <ChevronRight size={20} className={styles.howtoArrow} />
-            <div>
-              <Keyboard size={20} />
-              <b>② 打つ</b>
-              <span>覚えたコマンドを入力</span>
-            </div>
+            <button className={styles.primary} onClick={() => setPhase('learn')}>
+              スタート <kbd>Enter</kbd>
+            </button>
           </div>
 
-          <button className={styles.primary} onClick={() => setPhase('learn')}>
-            スタート <kbd>Enter</kbd>
-          </button>
+          <aside className={styles.introSide}>
+            <p className={styles.sectionLabel}>このチャレンジでやること（全{steps.length}問）</p>
+            <ol className={styles.stepList}>
+              {steps.map((s, i) => (
+                <li key={i}>
+                  <span className={styles.stepNo}>{i + 1}</span>
+                  {s.title}
+                </li>
+              ))}
+            </ol>
+          </aside>
         </div>
       </div>
     )
@@ -191,41 +218,47 @@ export function TypingScreen({ challenge, onFinish, onExit }: Props) {
           <div className={styles.barFill} style={{ width: `${(stepIndex / steps.length) * 100}%` }} />
         </div>
 
-        {/* ---------- STEP 1: 読む ---------- */}
-        <section className={`${styles.card} ${typing ? styles.cardDone : ''}`}>
-          <p className={styles.cardHead}>
-            {typing ? <Check size={18} /> : <BookOpen size={18} />}
-            STEP 1　Learn{typing ? '（確認済み）' : ' — コマンドを学ぼう！'}
-          </p>
-          <h3 className={styles.stepTitle}>{step.title}</h3>
-
-          <div className={styles.cmdRow}>
-            <ChevronRight size={18} className={styles.cmdIcon} />
-            <code className={styles.cmd}>{target}</code>
-          </div>
-
-          {step.detail && (
-            <div className={styles.detail}>
-              <p>
-                <Lightbulb size={18} />
-                このコマンドは何をする？
+        {/* ---------- STEP 1: 読む（打つ画面では 1 行にたたむ） ---------- */}
+        {typing ? (
+          <section className={styles.summary}>
+            <p>
+              <Check size={16} />
+              <span
+                className={`${styles.summaryTitle} ${stepTitleEmphasis}`}
+              >
+                {step.title}
+              </span>
+            </p>
+          </section>
+        ) : (
+          <>
+            <section className={styles.card}>
+              <p className={styles.cardHead}>
+                <BookOpen size={18} />
+                STEP 1　Learn — コマンドを学ぼう！
               </p>
-              <span>{step.detail}</span>
+              <h3
+                className={`${styles.stepTitle} ${stepTitleEmphasis}`}
+              >
+                {step.title}
+              </h3>
+            </section>
+            <div className={styles.cmdRow}>
+              <ChevronRight size={18} className={styles.cmdIcon} />
+              <code className={styles.cmd}>{target}</code>
             </div>
-          )}
-
-          {!typing && (
             <button className={styles.primary} onClick={() => setPhase('type')}>
               理解した！入力へ <kbd>Enter</kbd>
             </button>
-          )}
-        </section>
+          </>
+        )}
 
         {/* ---------- STEP 2: 打つ ---------- */}
         <section className={`${styles.card} ${typing ? '' : styles.locked}`}>
           <p className={styles.cardHead}>
             {typing ? <Keyboard size={18} /> : <Lock size={18} />}
             STEP 2　Type — 入力してみよう
+            {!typing && <span className={styles.lockedText}>　STEP 1 を読んでから入力できます</span>}
           </p>
 
           {typing ? (
@@ -250,30 +283,25 @@ export function TypingScreen({ challenge, onFinish, onExit }: Props) {
               </div>
               <p className={styles.note}>最初のキーを打つと時間が動き出します。</p>
             </>
-          ) : (
-            <p className={styles.lockedText}>STEP 1 を読んでから入力できます。</p>
-          )}
+          ) : null}
         </section>
-
-        <div className={styles.statsRow}>
-          <div className={styles.statsMain}>
-            <div className={styles.stat}>
-              <span>WPM</span>
-              <b>{liveWpm}</b>
-            </div>
-            <div className={styles.stat}>
-              <span>正確率</span>
-              <b>{liveAccuracy}%</b>
-            </div>
-            <div className={styles.stat}>
-              <span>ミス</span>
-              <b>{miss}</b>
-            </div>
-          </div>
-          <div className={`${styles.stat} ${styles.time}`}>
-            <span>時間</span>
-            <b>{formatTime(elapsed)}</b>
-          </div>
+      </div>
+      <div className={styles.footer}>
+        <div className={styles.stat}>
+          <span>WPM</span>
+          <span className={styles.statValue}>{liveWpm}</span>
+        </div>
+        <div className={styles.stat}>
+          <span>正確率</span>
+          <span className={styles.statValue}>{liveAccuracy}%</span>
+        </div>
+        <div className={styles.stat}>
+          <span>ミス</span>
+          <span className={styles.statValue}>{miss}</span>
+        </div>
+        <div className={styles.stat}>
+          <span>時間</span>
+          <span className={styles.statValue}>{formatTime(elapsed)}</span>
         </div>
       </div>
     </div>

@@ -5,8 +5,6 @@ export type NavPage = 'home' | 'results' | 'settings' | 'account'
 export type Screen =
   | 'home'
   | 'auth'
-  | 'difficulty'
-  | 'challenges'
   | 'typing'
   | 'results'
   | 'saved'
@@ -28,6 +26,7 @@ export type Step = {
 
 export type Challenge = {
   id: string
+  slug: string
   level: Level
   title: string
   description: string

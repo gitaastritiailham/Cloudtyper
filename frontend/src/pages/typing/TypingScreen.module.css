@@ -1,19 +1,28 @@
+/* 窓の高さは Layout が固定。ここは中身を満たして、はみ出す所だけスクロール */
 .terminal {
+  --typing-accent: var(--term-accent);
+  --typing-border: color-mix(in srgb, var(--term-accent) 22%, transparent);
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   overflow: hidden;
   border-radius: 24px;
   background: var(--term-body);
   backdrop-filter: blur(12px);
   color: var(--term-text);
-  font-family: var(--font-sans);
+  font-family: var(--font-mono);
+  font-weight: 400;
 }
 
 .titleBar {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 24px;
   padding: 16px 24px;
-  background: #1d3f70;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--term-title);
+  font-family: var(--font-mono);
   font-size: 17px;
 }
 
@@ -43,96 +52,166 @@
 }
 
 .exit:hover {
-  color: #fff;
+  color: var(--term-text);
 }
 
 .body {
-  padding: 24px 32px 32px;
+  flex: 1;
+  min-height: 0;
+  padding: 8px 32px 24px;
+  overflow-y: auto;
+  font-family: var(--font-sans);
 }
 
-/* ---------- intro ---------- */
+/* ---------- intro（2 列） ---------- */
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 28px;
+  overflow-y: auto;
+}
+
+.introMain {
+  display: flex;
+  flex-direction: column;
+}
+
 .levelTag {
-  color: #e3c85a;
-  font-size: 15px;
-  font-weight: 700;
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #d8c779 12%, transparent);
+  color: #d8c779;
+  font-size: 13px;
+  font-weight: 400;
 }
 
 .introTitle {
-  margin: 6px 0 8px;
-  font-size: 26px;
+  margin: 14px 0 8px;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.25;
 }
 
 .introDesc {
-  margin: 0 0 24px;
+  margin: 0 0 26px;
   color: var(--term-muted);
-  font-size: 16px;
+  font-size: 15px;
+  line-height: 1.7;
 }
 
 .sectionLabel {
-  margin: 0 0 10px;
-  color: #5c9be0;
-  font-size: 15px;
-  font-weight: 700;
+  margin: 0 0 12px;
+  color: var(--typing-accent);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
 }
 
-.stepList {
+.howto {
   display: grid;
-  gap: 8px;
-  max-width: 800px;
-  margin: 0 0 24px;
+  gap: 10px;
+  margin: 0 0 auto;
   padding: 0;
   list-style: none;
 }
 
-.stepList li {
+.howto li {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  border: 1px solid #1d4a78;
-  border-radius: 12px;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--typing-border);
+  border-radius: 14px;
   background: var(--term-panel);
+}
+
+.howIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--typing-border);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--brand) 55%, var(--term-title)),
+    color-mix(in srgb, var(--brand) 70%, var(--term-panel))
+  );
+  color: var(--term-text);
+}
+
+.howto div {
+  display: grid;
+  gap: 2px;
+}
+
+.howtoTitle {
+  color: var(--term-text);
   font-size: 15px;
+  font-weight: 400;
+}
+
+.howto div > span:not(.howtoTitle) {
+  color: var(--term-muted);
+  font-size: 13px;
+}
+
+.introSide {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 18px;
+  border: 1px solid var(--typing-border);
+  border-radius: 16px;
+  background: var(--term-title);
+}
+
+/* 番号の丸を線でつなぐ */
+.stepList {
+  position: relative;
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.stepList li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 15px;
+}
+
+.stepList li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 13px;
+  width: 2px;
+  height: 14px;
+  background: var(--typing-border);
 }
 
 .stepNo {
   display: grid;
   flex: none;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: #24507f;
+  background: color-mix(in srgb, var(--brand) 42%, var(--term-title));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent);
+  color: var(--term-text);
   font-family: var(--font-mono);
   font-size: 13px;
-}
-
-.howto {
-  display: flex;
-  align-items: stretch;
-  gap: 12px;
-  max-width: 800px;
-  margin-bottom: 28px;
-}
-
-.howto > div {
-  display: grid;
-  flex: 1;
-  gap: 4px;
-  padding: 14px 18px;
-  border: 1px solid #1d4a78;
-  border-radius: 12px;
-  background: var(--term-panel);
-  font-size: 14px;
-}
-
-.howto > div span {
-  color: var(--term-muted);
-}
-
-.howtoArrow {
-  align-self: center;
-  color: var(--term-muted);
+  font-weight: 400;
 }
 
 /* ---------- 進み具合 ---------- */
@@ -140,80 +219,120 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  max-width: 720px;
-  margin-bottom: 6px;
-  color: #e3c85a;
-  font-size: 16px;
-}
-
-.level {
-  min-width: 0;
+  margin-bottom: 8px;
+  color: #d8c779;
+  font-size: 14px;
 }
 
 .count {
-  color: var(--term-text);
+  color: #d8c779;
   font-family: var(--font-mono);
-  font-size: 15px;
 }
 
 .bar {
-  max-width: 720px;
-  height: 14px;
-  margin-bottom: 20px;
+  height: 8px;
+  margin-bottom: 12px;
   overflow: hidden;
   border-radius: 8px;
-  background: #24507f;
+  background: var(--term-title);
+}
+
+.summary {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--typing-accent);
+  border-radius: 4px 12px 12px 4px;
+  background: var(--term-panel);
+  font-size: 13px;
+}
+
+.summary p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--typing-accent);
+  font-size: 14px;
+}
+
+.summary > span {
+  padding-left: 24px;
+  color: var(--term-muted);
+}
+
+.summaryTitle {
+  color: var(--term-prompt);
+  font-weight: 400;
+}
+
+.emphasized {
+  font-weight: 700;
 }
 
 .barFill {
   height: 100%;
   border-radius: 8px;
-  background: #4ea2d8;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--brand) 65%, var(--term-title)),
+    var(--term-accent)
+  );
   transition: width 0.3s;
 }
 
 /* ---------- STEP カード ---------- */
 .card {
-  max-width: 720px;
   margin-bottom: 12px;
-  padding: 16px 20px;
-  border: 1px solid #1d4a78;
+  padding: 14px 18px;
+  border: 1px solid var(--typing-border);
   border-radius: 16px;
   background: var(--term-panel);
   transition: opacity 0.2s;
 }
 
 .cardDone {
-  opacity: 0.75;
+  opacity: 0.7;
 }
 
 .locked {
-  opacity: 0.45;
+  padding: 10px 18px;
+  border-style: dashed;
+  opacity: 0.5;
+}
+
+.locked .cardHead {
+  margin: 0;
 }
 
 .cardHead {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 8px;
-  color: #5c9be0;
-  font-size: 15px;
-  font-weight: 700;
+  margin: 0 0 6px;
+  color: var(--term-accent);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
 }
 
 .stepTitle {
   margin: 0 0 10px;
-  font-size: 20px;
+  color: var(--term-prompt);
+  font-size: 18px;
+  font-weight: 400;
 }
 
 .cmdRow {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px;
-  border: 1px solid #1d4a78;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--term-prompt) 26%, transparent);
   border-radius: 12px;
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--term-title);
   font-family: var(--font-mono);
 }
 
@@ -225,28 +344,9 @@
 .cmd {
   flex: 1;
   min-width: 0;
-  color: var(--term-prompt);
-  font-size: 18px;
+  color: var(--term-text);
+  font-size: 17px;
   overflow-wrap: anywhere;
-}
-
-.detail {
-  margin-top: 10px;
-  padding: 10px 14px;
-  border: 1px solid #2c5f93;
-  border-radius: 12px;
-  background: rgba(78, 162, 216, 0.12);
-  font-size: 15px;
-  line-height: 1.7;
-}
-
-.detail p {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 4px;
-  color: #e3c85a;
-  font-weight: 700;
 }
 
 .primary {
@@ -255,25 +355,25 @@
   justify-content: center;
   gap: 12px;
   width: 100%;
-  max-width: 800px;
-  margin-top: 18px;
-  padding: 14px 20px;
+  margin-top: 12px;
+  padding: 11px 20px;
   border: none;
   border-radius: 999px;
-  background: linear-gradient(90deg, #2f7fe0, #45a9f5);
-  color: #fff;
+  background: #2e68ab;
+  box-shadow: 0 6px 18px rgba(46, 104, 171, 0.32);
+  color: var(--term-text);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 400;
   cursor: pointer;
 }
 
 .primary:hover {
-  filter: brightness(1.08);
+  filter: brightness(1.04);
 }
 
 .primary kbd {
   padding: 2px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid color-mix(in srgb, var(--term-text) 50%, transparent);
   border-radius: 6px;
   font-family: var(--font-mono);
   font-size: 12px;
@@ -281,29 +381,30 @@
 }
 
 .lockedText {
-  margin: 0;
   color: var(--term-muted);
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 /* ---------- STEP 2 ---------- */
 .target,
 .inputBox {
-  padding: 10px 14px;
-  border: 1px solid #1d4a78;
+  padding: 14px 18px;
+  border: 1px solid var(--typing-border);
   border-radius: 12px;
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--term-title);
   font-family: var(--font-mono);
-  font-size: 18px;
+  font-size: 17px;
   overflow-wrap: anywhere;
 }
 
 .done {
-  color: var(--term-prompt);
+  color: var(--term-command);
 }
 
 .rest {
-  color: var(--term-text);
+  color: var(--term-muted);
 }
 
 .inputBox {
@@ -311,10 +412,12 @@
   align-items: center;
   gap: 8px;
   margin-top: 10px;
+  border-color: var(--typing-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--typing-accent) 12%, transparent);
 }
 
 .dollar {
-  color: var(--term-prompt);
+  color: var(--typing-accent);
 }
 
 .input {
@@ -323,7 +426,7 @@
   border: none;
   outline: none;
   background: none;
-  color: var(--term-text);
+  color: var(--term-command);
   font: inherit;
 }
 
@@ -334,46 +437,45 @@
 .note {
   margin: 10px 0 0;
   color: var(--term-muted);
-  font-size: 13px;
+  font-size: 12px;
 }
 
-/* ---------- 数字 ---------- */
-.statsRow {
+/* ---------- 数字（下に固定） ---------- */
+.footer {
   display: flex;
-  align-items: stretch;
-  gap: 16px;
-  max-width: 720px;
-}
-
-.statsMain {
-  display: flex;
-  flex: 1;
-  gap: 12px;
+  flex: none;
+  gap: 10px;
+  padding: 10px 24px;
+  border-top: 1px solid var(--typing-border);
+  background: var(--term-title);
 }
 
 .stat {
-  display: grid;
+  display: flex;
   flex: 1;
-  gap: 2px;
-  min-width: 84px;
-  padding: 12px 16px;
-  border: 1px solid #1d4a78;
-  border-radius: 12px;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
   background: var(--term-panel);
-  text-align: center;
 }
 
-.stat span {
+.stat span:not(.statValue) {
   color: var(--term-muted);
-  font-size: 13px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
-.stat b {
+.statValue {
+  color: var(--term-accent);
   font-family: var(--font-mono);
-  font-size: 22px;
+  font-size: 19px;
+  font-weight: 400;
 }
 
-.time {
-  flex: none;
+@media (max-width: 900px) {
+  .intro {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

@@ -1,4 +1,4 @@
-import { useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { ChevronLeft, Download, Trash2 } from 'lucide-react'
 import type { Result } from '../../types'
 import { formatTime, saveAsImage } from '../../utils'
@@ -13,15 +13,30 @@ type Props = {
 
 export function SavedScreen({ results, onDelete }: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [pendingDownloadId, setPendingDownloadId] = useState<string | null>(null)
   const detailRef = useRef<HTMLDivElement>(null)
 
   const selected = results.find((r) => r.id === selectedId)
 
-  // 一覧のカードを画像にする（ボタンは data-no-capture なので写らない）
+  function downloadResultCard(node: HTMLDivElement | null, result: Result) {
+    const card = node?.querySelector<HTMLElement>('[data-result-card]')
+    if (card) {
+      void saveAsImage(card, `cloudtyper-${result.date.replaceAll('/', '')}`)
+    }
+  }
+
+  useEffect(() => {
+    if (!selected || selected.id !== pendingDownloadId || !detailRef.current) return
+
+    downloadResultCard(detailRef.current, selected)
+    setPendingDownloadId(null)
+  }, [selected, pendingDownloadId])
+
+  // 一覧の保存ボタンから、詳細画面と同じ結果カードを画像にする
   function saveCard(e: MouseEvent<HTMLButtonElement>, r: Result) {
     e.stopPropagation() // カードの「詳細を開く」が動かないように
-    const card = e.currentTarget.closest('[data-card]')
-    if (card instanceof HTMLElement) saveAsImage(card, `cloudtyper-${r.date.replaceAll('/', '')}`)
+    setPendingDownloadId(r.id)
+    setSelectedId(r.id)
   }
 
   function remove(e: MouseEvent<HTMLButtonElement>, id: string) {
@@ -44,7 +59,7 @@ export function SavedScreen({ results, onDelete }: Props) {
 
         <button
           className={styles.saveBig}
-          onClick={() => detailRef.current && saveAsImage(detailRef.current, `cloudtyper-${selected.date.replaceAll('/', '')}`)}
+          onClick={() => downloadResultCard(detailRef.current, selected)}
         >
           <Download size={22} />
           画像として保存
@@ -116,6 +131,7 @@ export function SavedScreen({ results, onDelete }: Props) {
           ))}
         </div>
       )}
+
     </div>
   )
 }

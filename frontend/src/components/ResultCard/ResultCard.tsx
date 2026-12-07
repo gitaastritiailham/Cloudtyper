@@ -18,7 +18,7 @@ type Props = {
 // 「チャレンジ完了！」のカード。結果画面と成績詳細で共通
 export function ResultCard({ result, children, compact = false }: Props) {
   return (
-    <div className={`${styles.card} ${compact ? styles.compact : ''}`}>
+    <div data-result-card className={`${styles.card} ${compact ? styles.compact : ''}`}>
       <div className={styles.hero}>
         <div className={styles.cloudArt} aria-hidden="true">
           <img src={cloudLogo} alt="" />

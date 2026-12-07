@@ -5,34 +5,47 @@
   gap: 16px;
   width: 100%;
   max-width: 300px;
+  height: 100%;
   margin: 0 auto;
 }
 
-.placeholder,
-.image {
-  width: 100%;
-  aspect-ratio: 1 / 1.9;
-  border-radius: 16px;
+.bubble {
+  position: relative;
+  flex: none;
+  padding: 12px 22px;
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--brand);
+  font-family: "Caveat", var(--font-sans);
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(61, 133, 216, 0.15);
+  transform: translateY(12px);
 }
 
-@media (min-width: 901px) {
-  .placeholder,
-  .image {
-    flex: 1;
-    min-height: 0;
-    aspect-ratio: auto;
-  }
+.bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 36px;
+  width: 16px;
+  height: 16px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+
+.placeholder {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border-radius: 16px;
 }
 
 .placeholder {
   display: grid;
   place-items: center;
   border: 2px dashed var(--brand);
-  background: rgba(255, 255, 255, 0.5);
+  background: var(--surface-soft);
   color: var(--brand);
   font-size: 14px;
-}
-
-.image {
-  object-fit: cover;
 }
